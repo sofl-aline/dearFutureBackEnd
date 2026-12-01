@@ -108,6 +108,23 @@ class CompleteFlowTest {
         mvc.perform(get("/api/v1/capsules").header("Authorization", "Bearer broken"))
                 .andExpect(status().isUnauthorized()).andExpect(header().string("WWW-Authenticate", "Bearer"));
     }
+    @Test void rejectsWrongIssuerAndInvalidSubject() throws Exception {
+        for (boolean wrongIssuer : List.of(true, false)) {
+            var claims = JwtClaimsSet.builder()
+                    .issuer(wrongIssuer ? "wrong-issuer" : "dearfuture")
+                    .subject(wrongIssuer ? UUID.randomUUID().toString() : "not-a-uuid")
+                    .audience(List.of("dearfuture-api"))
+                    .issuedAt(now.minusSeconds(60))
+                    .expiresAt(now.plusSeconds(900))
+                    .build();
+            String token = encoder.encode(JwtEncoderParameters.from(
+                    JwsHeader.with(SignatureAlgorithm.RS256).build(), claims)).getTokenValue();
+            mvc.perform(get("/api/v1/capsules").header("Authorization", "Bearer " + token))
+                    .andExpect(status().isUnauthorized())
+                    .andExpect(jsonPath("$.code").value("UNAUTHENTICATED"));
+        }
+    }
+
     @Test void preflightAndErrorsAllowFrontendOrigin() throws Exception {
         mvc.perform(options("/api/v1/capsules").header("Origin", "http://localhost:5173")
                 .header("Access-Control-Request-Method", "POST").header("Access-Control-Request-Headers", "Authorization,Content-Type"))

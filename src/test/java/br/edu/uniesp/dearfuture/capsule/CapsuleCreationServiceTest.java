@@ -4,7 +4,7 @@ import br.edu.uniesp.dearfuture.internal.auth.entity.User;
 import br.edu.uniesp.dearfuture.internal.auth.repository.UserRepository;
 import br.edu.uniesp.dearfuture.internal.capsule.dto.CreateCapsuleRequest;
 import br.edu.uniesp.dearfuture.internal.capsule.repository.CapsuleRepository;
-import br.edu.uniesp.dearfuture.internal.capsule.service.CapsuleCreationService;
+import br.edu.uniesp.dearfuture.internal.capsule.service.CapsuleService;
 import br.edu.uniesp.dearfuture.shared.exception.ApiException;
 import java.time.*;
 import java.util.*;
@@ -16,7 +16,7 @@ class CapsuleCreationServiceTest {
     final UserRepository users = mock(UserRepository.class);
     final Instant now = Instant.parse("2030-01-01T12:00:00Z");
     final UUID owner = UUID.randomUUID();
-    final CapsuleCreationService service = new CapsuleCreationService(capsules, users, Clock.fixed(now, ZoneOffset.UTC));
+    final CapsuleService service = new CapsuleService(capsules, users, Clock.fixed(now, ZoneOffset.UTC));
     @Test void createsUsingAuthenticatedOwnerAndServerTime() {
         when(users.findById(owner)).thenReturn(Optional.of(new User(owner, "A", "a@example.com", "hash", now)));
         when(capsules.save(any())).thenAnswer(call -> call.getArgument(0));
