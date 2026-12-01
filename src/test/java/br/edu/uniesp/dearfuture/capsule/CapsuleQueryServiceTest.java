@@ -1,9 +1,10 @@
 package br.edu.uniesp.dearfuture.capsule;
 
 import br.edu.uniesp.dearfuture.internal.auth.entity.User;
+import br.edu.uniesp.dearfuture.internal.auth.repository.UserRepository;
 import br.edu.uniesp.dearfuture.internal.capsule.entity.Capsule;
 import br.edu.uniesp.dearfuture.internal.capsule.repository.CapsuleRepository;
-import br.edu.uniesp.dearfuture.internal.capsule.service.CapsuleQueryService;
+import br.edu.uniesp.dearfuture.internal.capsule.service.CapsuleService;
 import br.edu.uniesp.dearfuture.shared.exception.ApiException;
 import java.time.*;
 import java.util.*;
@@ -11,10 +12,11 @@ import org.junit.jupiter.api.Test;
 import static org.assertj.core.api.Assertions.*;
 import static org.mockito.Mockito.*;
 class CapsuleQueryServiceTest {
+    final UserRepository users = mock(UserRepository.class);
     final CapsuleRepository capsules = mock(CapsuleRepository.class);
     final Instant now = Instant.parse("2030-01-01T12:00:00Z");
     final UUID owner = UUID.randomUUID();
-    final CapsuleQueryService service = new CapsuleQueryService(capsules, Clock.fixed(now, ZoneOffset.UTC));
+    final CapsuleService service = new CapsuleService(capsules, users, Clock.fixed(now, ZoneOffset.UTC));
     @Test void listsOnlyByAuthenticatedOwnerAndCalculatesAvailability() {
         var user = new User(owner, "A", "a@example.com", "hash", now.minusSeconds(60));
         var capsule = new Capsule(UUID.randomUUID(), user, "T", "Carta", now.minusSeconds(60), now);
